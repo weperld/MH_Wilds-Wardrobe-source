@@ -5,14 +5,24 @@ It lets you pick installed outfit mods in game and wear them over any equipped a
 
 Nexus Mods page: https://www.nexusmods.com/monsterhunterwilds/mods/5772
 
-## What is in the release zip
+## What is in the release zips
+
+The mod is released as two zips. All executable files are in **Wardrobe Runtime**, which rarely changes. **Wardrobe Main** contains only scripts and data.
+
+**Wardrobe Main 0.9.0.zip**
 
 | File in the zip | Source |
 |---|---|
 | `reframework/autorun/wardrobe.lua` | `src/wardrobe.lua` |
 | `reframework/data/wardrobe/lang/*.json` | `src/lang/` |
+| `reframework/wardrobe_tool/*` | `tools/` (Python scripts, HTML page, icon, data) |
+
+**Wardrobe Runtime 1.0.zip**
+
+| File in the zip | Source |
+|---|---|
 | `reframework/plugins/wardrobe_runner.dll` | `plugin/wardrobe_runner.c` (the only compiled code in this project) |
-| `reframework/wardrobe_tool/*` | `tools/` (Python scripts, HTML page, .bat launcher) |
+| `reframework/wardrobe_tool/Wardrobe Manager.bat` | `tools/Wardrobe Manager.bat` |
 | `reframework/wardrobe_tool/python/*` | The official Python 3.14.11 embeddable package from python.org. Its files are unchanged, except that `python314.zip` is unpacked into `lib/` and `python314._pth` points to that folder. |
 
 - `wardrobe_runner.dll` starts the bundled Python with one of the Wardrobe scripts. The list of scripts is fixed in the source.
@@ -28,7 +38,7 @@ Needs Python 3.10 or newer. Built on Linux; the DLL is cross-compiled for Window
    (SHA-256 `52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964`)
 3. `python3 build.py release`
 
-The result is `dist/Wardrobe 0.9.0.zip`.
+The results are `dist/Wardrobe Main 0.9.0.zip` and `dist/Wardrobe Runtime 1.0.zip`.
 
 To build only the DLL: `python3 build.py dll`, which runs
 

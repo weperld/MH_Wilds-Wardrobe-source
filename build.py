@@ -8,7 +8,13 @@
                              이 PC 는 이것을 모드 매니저로 설치해 쓴다 (DLL 이 바뀌었을 때도 이것으로)
   python3 build.py dev       빠른 반영: 검사 후 게임 폴더에 src/wardrobe.lua, tools/* 만 덮어씀 (스크립트만 바꿨을 때)
   python3 build.py release   배포용: 검사 → DLL → 관리자용 코드(--[[DEV]] … --[[/DEV]]) 잘라내기 → 잘라낸 것도 검사
-                             → dist/Wardrobe <버전>.zip  (이 PC 의 모드 매니저에는 넣지 않음)
+                             → dist/Wardrobe Main <버전>.zip + dist/Wardrobe Runtime <실행용 판>.zip  (이 PC 의 모드 매니저에는 넣지 않음)
+                             + build/public-source/  공개 저장소(MH_Wilds-Wardrobe-source)에 올릴 소스. 배포할 때마다 이것으로 바꾼다
+
+꾸러미는 둘로 나뉜다 (2026-12-29). 넥서스는 실행 파일이 든 zip 을 사람이 볼 때까지 격리하므로(몇 주), 자주 바뀌는 것과 실행 파일을 나눈다:
+  Wardrobe Main     스크립트·언어 표·도구(.py). 실행 파일을 절대 넣지 않는다 (make_pkgs 가 검사). 버전 = VERSION
+  Wardrobe Runtime  Python, wardrobe_runner.dll, Wardrobe Manager.bat. 이 중 무엇이든 바뀔 때만 RUNTIME_VERSION 을 올리고 새로 올린다
+  둘 다 modinfo.ini 의 NameAsBundle=Wardrobe 로 Fluffy 목록에서 한 묶음이 된다.
 
 경로는 build.local.json (저장소에 올리지 않음) 에 적는다:
   { "game_dir": ".../MonsterHunterWilds", "fluffy_mods_dir": ".../Games/MonsterHunterWilds/Mods" }
@@ -18,9 +24,12 @@ import hashlib, json, os, py_compile, re, shutil, subprocess, sys, zipfile
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 VERSION = open(os.path.join(ROOT, "VERSION"), encoding="utf-8").read().strip()
+RUNTIME_VERSION = open(os.path.join(ROOT, "RUNTIME_VERSION"), encoding="utf-8").read().strip()   # 실행용 꾸러미의 판
 SRC_LUA = os.path.join(ROOT, "src", "wardrobe.lua")
 TOOLS = ["wardrobe_sync.py", "wardrobe_convert.py", "wardrobe_clean.py", "wardrobe_check.py", "wardrobe_report.py", "vanilla_parts.json",
          "wardrobe_manager.py", "wardrobe_manager.html", "wardrobe.ico", "Wardrobe Manager.bat"]   # 게임 밖 관리 화면
+RUNTIME_TOOLS = ["Wardrobe Manager.bat"]          # TOOLS 가운데 실행용 꾸러미에 넣는 것
+EXEC_EXT = (".exe", ".dll", ".pyd", ".bat", ".cmd", ".ps1", ".vbs", ".js", ".msi", ".scr", ".com", ".zip", ".7z", ".rar")   # Wardrobe Main 에 있으면 안 되는 것
 BUILD = os.path.join(ROOT, "build")
 DIST = os.path.join(ROOT, "dist")
 LOCAL_LIMIT = 200          # Lua 한 덩어리의 지역 변수 한도 (main chunk). 넘으면 스크립트가 아예 안 뜬다
@@ -197,31 +206,47 @@ def dev():
     say("  wardrobe.lua + 도구 %d개 + 언어 표 %d개 → %s" % (len(TOOLS), len(LANGS), g))
 
 
-def make_pkg(lua_path, version, work, out, dll):
-    """꾸러미(Fluffy 모드 매니저용 zip) 만들기. version 은 modinfo.ini 에 적히는 값."""
+def make_pkgs(lua_path, version, work, out_dir, dll):
+    """꾸러미 둘(Fluffy 모드 매니저용 zip) 만들기: 본체(Wardrobe Main), 실행용(Wardrobe Runtime). 만든 zip 의 경로들을 돌려준다"""
     emb = [f for f in os.listdir(os.path.join(ROOT, "vendor")) if f.startswith("python-") and f.endswith("-embed-amd64.zip")]
     if len(emb) != 1:
         fail("vendor/ 에 python-*-embed-amd64.zip 이 하나 있어야 함: %s" % emb)
-    root = os.path.join(work, "pkg")
+    # ----- 본체
+    root = os.path.join(work, "main")
     shutil.rmtree(root, ignore_errors=True)
     tool = os.path.join(root, "reframework", "wardrobe_tool")
-    os.makedirs(os.path.join(root, "reframework", "autorun"))
-    os.makedirs(os.path.join(root, "reframework", "plugins"))
-    os.makedirs(os.path.join(tool, "python"))
+    ldir = os.path.join(root, "reframework", "data", "wardrobe", "lang")
+    for d in (os.path.join(root, "reframework", "autorun"), ldir, tool):
+        os.makedirs(d)
     shutil.copy(lua_path, os.path.join(root, "reframework", "autorun", "wardrobe.lua"))
-    os.makedirs(os.path.join(root, "reframework", "data", "wardrobe", "lang"))
     for f in LANGS:
-        shutil.copy(os.path.join(ROOT, "src", "lang", f), os.path.join(root, "reframework", "data", "wardrobe", "lang", f))
-    write_lang_index(os.path.join(root, "reframework", "data", "wardrobe", "lang"))
-    shutil.copy(dll, os.path.join(root, "reframework", "plugins", "wardrobe_runner.dll"))
+        shutil.copy(os.path.join(ROOT, "src", "lang", f), os.path.join(ldir, f))
+    write_lang_index(ldir)
     for f in TOOLS:
-        shutil.copy(os.path.join(ROOT, "tools", f), os.path.join(tool, f))
+        if f not in RUNTIME_TOOLS:
+            shutil.copy(os.path.join(ROOT, "tools", f), os.path.join(tool, f))
     open(os.path.join(tool, "VERSION"), "w", encoding="utf-8").write(version + "\n")
+    write_modinfo(root, "Wardrobe Main", version, "Choose outfit mods in game and wear them over any equipped armor. Open the Wardrobe window from the REFramework menu (Script Generated UI). "
+                  "Requires Wardrobe Runtime, and REFramework with Loose File Loader enabled.")
+    bad = [f for dp, _, fn in os.walk(root) for f in fn if f.lower().endswith(EXEC_EXT)]
+    if bad:
+        fail("Wardrobe Main 에 실행 파일이나 압축 파일이 들어 있음: %s" % bad)
+    main_zip = zip_dir(root, os.path.join(out_dir, "Wardrobe Main %s.zip" % VERSION))
+    # ----- 실행용
+    root = os.path.join(work, "runtime")
+    shutil.rmtree(root, ignore_errors=True)
+    tool = os.path.join(root, "reframework", "wardrobe_tool")
+    py = os.path.join(tool, "python")
+    for d in (os.path.join(root, "reframework", "plugins"), py):
+        os.makedirs(d)
+    shutil.copy(dll, os.path.join(root, "reframework", "plugins", "wardrobe_runner.dll"))
+    for f in RUNTIME_TOOLS:
+        shutil.copy(os.path.join(ROOT, "tools", f), os.path.join(tool, f))
+    open(os.path.join(tool, "RUNTIME_VERSION"), "w", encoding="utf-8").write(RUNTIME_VERSION + "\n")
     with zipfile.ZipFile(os.path.join(ROOT, "vendor", emb[0])) as z:
-        z.extractall(os.path.join(tool, "python"))
+        z.extractall(py)
     # 표준 라이브러리 묶음(python3xx.zip)은 풀어서 python/lib 폴더로 넣는다:
     # 넥서스는 압축 파일 안에 압축 파일이 든 것을 검사할 수 없다며 격리한다.
-    py = os.path.join(tool, "python")
     inner = [f for f in os.listdir(py) if f.lower().endswith(".zip")]
     pth = [f for f in os.listdir(py) if f.lower().endswith("._pth")]
     if len(inner) != 1 or len(pth) != 1:
@@ -233,11 +258,16 @@ def make_pkg(lua_path, version, work, out, dll):
     if inner[0] not in t:
         fail("%s 에 %s 가 없음" % (pth[0], inner[0]))
     open(os.path.join(py, pth[0]), "w", encoding="utf-8", newline="").write(t.replace(inner[0], "lib"))
+    write_modinfo(root, "Wardrobe Runtime", RUNTIME_VERSION, "Programs that Wardrobe Main uses to sync outfit mods (Python and a small REFramework plugin). Install it together with Wardrobe Main.")
+    return main_zip, zip_dir(root, os.path.join(out_dir, "Wardrobe Runtime %s.zip" % RUNTIME_VERSION))
+
+
+def write_modinfo(root, name, version, desc):
     open(os.path.join(root, "modinfo.ini"), "w", encoding="utf-8", newline="\r\n").write(
-        "name=Wardrobe\n"
-        "version=%s\n"
-        "description=Choose outfit mods in game and wear them over any equipped armor. Open the Wardrobe window from the REFramework menu (Script Generated UI). Requires REFramework with Loose File Loader enabled.\n"
-        "author=weperld\n" % version)
+        "name=%s\nNameAsBundle=Wardrobe\nversion=%s\ndescription=%s\nauthor=weperld\n" % (name, version, desc))
+
+
+def zip_dir(root, out):
     os.makedirs(os.path.dirname(out), exist_ok=True)
     n = 0
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
@@ -249,6 +279,43 @@ def make_pkg(lua_path, version, work, out, dll):
                 n += 1
     sha = hashlib.sha256(open(out, "rb").read()).hexdigest()
     say("  %s · 파일 %d개 · %.1f MB · sha256 %s" % (os.path.relpath(out, ROOT), n, os.path.getsize(out) / 1e6, sha[:16]))
+    return out
+
+
+# 공개 저장소에 넣는 파일. 여기 적힌 것만 나간다 (작업 메모 docs/dev_notes.md 등이 섞이지 않도록 목록으로 정함)
+PUBLIC_FILES = [".gitignore", "VERSION", "RUNTIME_VERSION", "build.py", "tests/ui_mock.py", "tests/lang_scan.py",
+                "plugin/wardrobe_runner.c", "plugin/e2e.py", "plugin/fakepy.c", "plugin/host.c", "plugin/wtest.py"]
+
+
+def public_source(rel_lua):
+    """공개 저장소용 소스 폴더: 배포 꾸러미에 들어간 것과 같은 소스 + 빌드 방법(docs/public/README.md)"""
+    readme = os.path.join(ROOT, "docs", "public", "README.md")
+    if not os.path.exists(readme):
+        return   # 공개 저장소에서 빌드하는 경우: 만들 필요 없음
+    say("[공개용 소스]")
+    out = os.path.join(BUILD, "public-source")
+    shutil.rmtree(out, ignore_errors=True)
+    files = {f: os.path.join(ROOT, *f.split("/")) for f in PUBLIC_FILES}
+    files.update({"tools/" + f: os.path.join(ROOT, "tools", f) for f in TOOLS})
+    files.update({"src/lang/" + f: os.path.join(ROOT, "src", "lang", f) for f in LANGS})
+    files["src/wardrobe.lua"] = rel_lua   # 관리자용 코드를 잘라낸 것
+    for rel, src in files.items():
+        dst = os.path.join(out, *rel.split("/"))
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(src, dst)
+    emb = [f for f in os.listdir(os.path.join(ROOT, "vendor")) if f.startswith("python-") and f.endswith("-embed-amd64.zip")][0]
+    text = open(readme, encoding="utf-8").read()
+    for k, v in (("{VERSION}", VERSION), ("{RUNTIME_VERSION}", RUNTIME_VERSION), ("{PY_ZIP}", emb), ("{PY_VERSION}", emb.split("-")[1]),
+                 ("{PY_SHA256}", hashlib.sha256(open(os.path.join(ROOT, "vendor", emb), "rb").read()).hexdigest())):
+        text = text.replace(k, v)
+    if re.search(r"\{[A-Z_0-9]+\}", text):
+        fail("docs/public/README.md 에 채우지 못한 자리가 있음")
+    open(os.path.join(out, "README.md"), "w", encoding="utf-8", newline="\n").write(text)
+    have = {os.path.relpath(os.path.join(dp, f), out).replace(os.sep, "/") for dp, _, fn in os.walk(out) for f in fn}
+    extra = sorted(have - set(files) - {"README.md"})
+    if extra:
+        fail("build/public-source 에 예전 파일이 남아 있음 (폴더를 지우고 다시): %s" % extra)
+    say("  build/public-source · 파일 %d개 (버전 %s)" % (len(have), VERSION))
 
 
 def release():
@@ -265,7 +332,8 @@ def release():
     say("  잘라낸 구간 %d개" % n)
     check_lua(rel_lua, "배포용 wardrobe.lua")
     say("[배포 꾸러미]")
-    make_pkg(rel_lua, VERSION, rel_dir, os.path.join(DIST, "Wardrobe %s.zip" % VERSION), dll)
+    make_pkgs(rel_lua, VERSION, rel_dir, DIST, dll)
+    public_source(rel_lua)
 
 
 def devpkg():
@@ -274,11 +342,11 @@ def devpkg():
     dll = build_dll()
     say("[개발용 꾸러미]")
     work = os.path.join(BUILD, "devpkg")
-    out = os.path.join(work, "Wardrobe %s.zip" % VERSION)
-    make_pkg(SRC_LUA, VERSION + "-dev", work, out, dll)
+    outs = make_pkgs(SRC_LUA, VERSION + "-dev", work, os.path.join(work, "zip"), dll)
     fm = local_cfg().get("fluffy_mods_dir")
     if fm and os.path.isdir(fm):
-        shutil.copy(out, os.path.join(fm, os.path.basename(out)))
+        for out in outs:
+            shutil.copy(out, os.path.join(fm, os.path.basename(out)))
         say("  Fluffy Mods 폴더에 복사 (모드 매니저에서 다시 설치하면 적용)")
     else:
         say("  build.local.json 에 fluffy_mods_dir 가 없어 복사하지 않음")
