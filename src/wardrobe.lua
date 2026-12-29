@@ -7770,7 +7770,7 @@ function CH.help_topics()
             { h = "점검" },
             "동기화 뒤 점검이 돌고, 게임이 읽을 수 없는 파일이 있으면 '관리' 탭에 알리고 그 조합은 막습니다.",
             { h = "필요한 것" },
-            "동기화·정리는 실행 플러그인(reframework/plugins/wardrobe_runner.dll)과 Python 으로 돕니다. 없어도 외형 고르기는 됩니다.",
+            "동기화·정리는 옷장 본체와 함께 설치하는 'Wardrobe Runtime' 으로 돕니다. 없어도 이미 목록에 있는 외형은 고를 수 있습니다.",
         } },
         { "화면과 언어", "언어, HDR 색 낮추기", {
             "'설정' 탭 '화면'의 '언어'에서 고릅니다. '자동'은 게임 표시 언어를 따르고, 언어 표가 없는 언어면 영어로 보입니다.",
@@ -7780,7 +7780,7 @@ function CH.help_topics()
             "'자동'은 필드에서 옷장 창을 열 때 게임의 HDR 설정을 읽어 따릅니다.",
         } },
         { "문제가 생겼을 때", "보고용 묶음 보내기", {
-            "'문제 해결' 탭의 '보고용 묶음 만들기'로 zip 하나를 만들어 보내 주세요 (실행 플러그인 필요). '묶음 폴더 열기'로 그 폴더를 엽니다.",
+            "'문제 해결' 탭의 '보고용 묶음 만들기'로 zip 하나를 만들어 보내 주세요 (Wardrobe Runtime 필요). '묶음 폴더 열기'로 그 폴더를 엽니다.",
             "'동작 기록 남기기'가 켜져 있어야(기본 켜짐) 그때의 기록이 들어갑니다.",
             "들어가는 것: 동작 기록, 마지막 동기화·정리 기록, 파일 검사 결과, 옷장 설정과 고른 외형, 모드 목록과 구조 정보(파일·재질 이름, 경로. 모델과 그림은 제외), 게임·REFramework·옷장 버전. Windows 사용자 이름, 캐릭터 이름, 헌터 ID 는 가립니다.",
             "목록에 안 나오거나 이상하게 보이는 외형 모드가 있으면 모드 이름과 넥서스 링크를 알려 주세요. 넥서스에 없는 모드(유료 후원 모드 포함)면 모드 이름·제작자·받은 곳을 적고 보고용 묶음을 함께 보내 주세요. 모드 파일은 보내지 마세요. 유료 모드는 제작자의 허락 없이 전달하면 안 됩니다.",
@@ -9270,7 +9270,7 @@ function CH.run_tick()
         if st and st.id == R.sent.id and (st.state == "running" or st.state == "done" or st.state == "failed") then
             R.track, R.sent = st.id, nil
         elseif t - R.sent.t > 6 then
-            R.err, R.sent, R.hold = "실행 플러그인이 응답하지 않습니다.", nil, CH.run_gate()
+            R.err, R.sent, R.hold = "Wardrobe Runtime 이 응답하지 않습니다.", nil, CH.run_gate()
             CH.T("관리: 요청에 응답이 없음")
         end
     end
@@ -9334,8 +9334,8 @@ function CH.run_when(unix)
     return d:sub(6)
 end
 CH.RUN_NOTE = {   -- 플러그인이 알려 주는 실패 까닭 → 화면 글
-    no_python = "꾸러미 안의 Python 을 찾지 못했습니다 (reframework/wardrobe_tool/python).",
-    no_script = "옷장 도구 파일을 찾지 못했습니다 (reframework/wardrobe_tool).",
+    no_python = "Wardrobe Runtime 의 Python 을 찾지 못했습니다 (reframework/wardrobe_tool/python). Wardrobe Runtime 을 다시 설치해 주세요.",
+    no_script = "옷장 도구 파일을 찾지 못했습니다 (reframework/wardrobe_tool). 옷장 본체(Wardrobe Main)를 다시 설치해 주세요.",
     no_log = "기록 파일을 만들지 못했습니다.",
     interrupted = "지난번 작업이 중간에 끊겼습니다. 다시 실행하면 이어서 진행합니다.",
     exit_nonzero = "도구가 문제를 알리고 끝났습니다. 아래 기록을 확인해 주세요.",
@@ -9561,10 +9561,10 @@ function CH.manage_tab()
             for _, ln in ipairs(R.log) do imgui.text_colored(CH.ui_cut(ln, w), DIM) end
             foot = "동기화 중에는 외형·피부·프리셋을 바꿀 수 없습니다. 게임은 계속 하셔도 됩니다. 새 외형은 끝난 뒤에 목록에 나옵니다."
         elseif not present then
-            CH.ui_head("실행 플러그인을 찾지 못했습니다")
-            imgui.text(CH.ui_wrap("이 화면의 기능은 옷장 실행 플러그인(wardrobe_runner.dll)이 있어야 합니다. 옷장 꾸러미를 모드 매니저로 설치하면 함께 들어옵니다.", w))
+            CH.ui_head("Wardrobe Runtime 을 찾지 못했습니다")
+            imgui.text(CH.ui_wrap("동기화와 정리는 'Wardrobe Runtime' 이 있어야 합니다. 넥서스의 옷장 페이지 'Files' 탭에서 받아 모드 매니저로 설치한 뒤 게임을 다시 켜 주세요.", w))
             pcall(imgui.spacing)
-            CH.ui_note("플러그인이 없어도 외형을 고르고 입는 기능은 그대로 동작합니다.", w)
+            CH.ui_note("없어도 이미 목록에 있는 외형을 고르고 입는 기능은 그대로 동작합니다.", w)
         else
             -- 평소 / 끝난 뒤: 마지막 결과
             local last = (res and res.last) or nil            -- 동기화가 아닌 마지막 동작(정리·모두 지우기)의 결과
@@ -10736,7 +10736,7 @@ local function draw_window()
                 CH.ui_font_pop(fk)
                 if pushed then pcall(imgui.end_disabled) end
                 if c and not off then CH.run_request("report") end
-                if not present and imgui.is_item_hovered() then CH.tip("실행 플러그인(wardrobe_runner.dll)이 보이지 않아 만들 수 없습니다") end
+                if not present and imgui.is_item_hovered() then CH.tip("Wardrobe Runtime 이 보이지 않아 만들 수 없습니다") end
             end
             local res = CH.run_result()
             local rp = type(res) == "table" and res.report or nil
