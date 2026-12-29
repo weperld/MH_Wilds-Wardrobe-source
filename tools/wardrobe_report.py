@@ -291,9 +291,15 @@ def main():
         ver = open(os.path.join(tool, "VERSION"), encoding="utf-8").read().strip()
     except OSError:
         pass
+    rt = "?"
+    try:
+        rt = open(os.path.join(tool, "RUNTIME_VERSION"), encoding="utf-8").read().strip()
+    except OSError:
+        pass
 
     info = {
         "wardrobe_version": ver,
+        "runtime_version": rt,
         "made": time.strftime("%Y-%m-%d %H:%M:%S"),
         "python": sys.version.split()[0],
         "os": platform.platform(),

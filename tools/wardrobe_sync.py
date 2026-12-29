@@ -154,13 +154,13 @@ def fingerprint(path):
 
 
 def is_own_package(path):
-    """옷장 꾸러미 자신인지 (모드 매니저의 Mods 폴더에 함께 놓여 있으므로 외형 모드로 읽지 않게)"""
+    """옷장 꾸러미 자신인지 (본체·실행용. 모드 매니저의 Mods 폴더에 함께 놓여 있으므로 외형 모드로 읽지 않게)"""
     if "wardrobe" not in os.path.basename(path).lower() or not path.lower().endswith(".zip"):
         return False
     try:
         import zipfile
         with zipfile.ZipFile(path) as z:
-            return any(n.replace("\\", "/").lower().endswith("reframework/wardrobe_tool/wardrobe_sync.py") for n in z.namelist())
+            return any(n.replace("\\", "/").lower().endswith(("reframework/wardrobe_tool/wardrobe_sync.py", "reframework/wardrobe_tool/runtime_version")) for n in z.namelist())
     except Exception:
         return False
 
