@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="ko" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<title>Wardrobe</title>
+<link rel="icon" href="icon">
+<style>
+/* 시안: 디자인 아티팩트 「게임 밖 관리 화면 (브라우저)」 Ext*.dc.html 과 같은 배치·색·크기 */
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#1b1c20;color:#e8e8ea;font-family:'Noto Sans KR','Malgun Gothic','Yu Gothic UI','Meiryo','Segoe UI',sans-serif;font-size:15px;word-break:keep-all;overflow-wrap:break-word}
+html[lang=ja] body{font-family:'Noto Sans JP','Yu Gothic UI','Meiryo','Malgun Gothic','Segoe UI',sans-serif;word-break:normal}
+html[lang=en] body{font-family:'Segoe UI','Noto Sans KR','Malgun Gothic',sans-serif}
+button{font:inherit;color:#e8e8ea;background:#2f3136;border:0;border-radius:2px;padding:10px 14px;min-height:44px;cursor:pointer;text-align:center}
+button:hover{background:#3d4046}
+button[disabled]{color:#8b8f98;background:#24262b;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #a6d9ff;outline-offset:2px}
+select,input[type=text]{font:inherit;color:#e8e8ea;background:#2f3136;border:0;border-radius:2px;padding:9px 10px;min-height:44px}
+input::placeholder{color:#a3a7b0;opacity:1}
+h1,h2,h3,p{margin:0}
+.nw{white-space:nowrap}
+.dim{color:#a3a7b0}.green{color:#8fe38f}.yel{color:#ffcc66}.blue{color:#a6d9ff}.red{color:#ff9c8a}
+b,.st{font-weight:700}
+.top{background:#3a3c40;padding:8px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.top h1{font-size:18px;font-weight:700}
+.top .dir{color:#c3c6cd;font-size:14px;overflow-wrap:anywhere;flex-grow:1}
+.top label{display:flex;align-items:center;gap:8px;font-size:14px}
+.wrap{max-width:1360px;margin:0 auto;padding:20px 24px 28px;display:flex;flex-direction:column;gap:16px}
+.ban{border:1px solid #3a3c42;padding:20px 24px;display:flex;flex-direction:column;gap:14px}
+.ban.warn{border-color:#8a7238}
+.ban .row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
+.ban .say{flex:1 1 420px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.ban h2{font-size:26px;line-height:1.35;font-weight:700}
+.ban p{color:#a3a7b0;line-height:1.6}
+.ban .act{display:flex;flex-wrap:wrap;gap:8px}
+.big{font-size:18px;font-weight:700;padding:12px 40px}
+.big.go:not([disabled]){background:#36506e}.big.go:not([disabled]):hover{background:#3f6086}
+.prog{display:flex;align-items:center;gap:14px}
+.bar{flex-grow:1;height:16px;background:#2f3136}
+.bar div{height:16px;background:#4296fa;transition:width .3s}
+.tail{background:#141518;padding:10px 12px;font-size:14px;line-height:1.55;color:#a3a7b0;overflow-wrap:anywhere;white-space:pre-wrap}
+.cols{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px}
+main{flex:999 1 620px;min-width:0;border:1px solid #3a3c42;padding:16px;display:flex;flex-direction:column;gap:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{padding:9px 18px}
+.tabs button[aria-pressed=true]{background:#4296fa;color:#0b1320;font-weight:700}
+.tabs .gap{flex-grow:1}
+.tabs input{flex:0 1 240px;min-width:160px}
+.scroll{overflow-x:auto}
+.mods{width:100%;min-width:760px;table-layout:fixed;border-collapse:separate;border-spacing:0;line-height:1.5;color:#e8e8ea}
+.mods th,.mods td{text-align:left;vertical-align:top;padding:11px 12px}
+.mods thead th{color:#a3a7b0;font-weight:500;font-size:14px;border-bottom:1px solid #3a3c42;padding-top:8px;padding-bottom:8px}
+.mods tbody th{font-weight:700;overflow-wrap:anywhere}
+.mods tbody tr:nth-child(odd) th,.mods tbody tr:nth-child(odd) td{background:#24262b}
+.foot{color:#a3a7b0;font-size:14px;line-height:1.6}
+aside{flex:1 1 300px;max-width:100%;border:1px solid #3a3c42;padding:16px;display:flex;flex-direction:column;gap:10px}
+aside h3{font-size:15px;color:#a6d9ff;font-weight:700;border-bottom:1px solid #3a3c42;padding-bottom:6px}
+aside h3+*{margin-top:0}aside h3:not(:first-child){margin-top:10px}
+aside button{width:100%}
+aside .cap{color:#a3a7b0;font-size:14px;line-height:1.55}
+.kv{display:flex;justify-content:space-between;gap:12px}
+.kv span:first-child{color:#a3a7b0}.kv span:last-child{text-align:right}
+.last{border-top:1px solid #3a3c42;margin-top:10px;padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.top button{padding:9px 18px}
+.top button[aria-pressed=true]{background:#4296fa;color:#0b1320;font-weight:700}
+.guide{gap:22px}
+.guide .gh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.guide h2{font-size:20px;font-weight:700;flex:1 1 300px}
+.guide section{display:flex;flex-direction:column;gap:10px}
+.guide h3{font-size:15px;color:#a6d9ff;font-weight:700;border-bottom:1px solid #3a3c42;padding-bottom:6px}
+.guide p,.guide li div{line-height:1.65}
+.guide .path{color:#c3c6cd;overflow-wrap:anywhere;user-select:all}
+.guide .small{color:#a3a7b0;font-size:14px;line-height:1.6}
+.guide ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.guide li{display:flex;gap:14px;align-items:flex-start}
+.guide .no{flex:none;width:28px;height:28px;line-height:28px;text-align:center;background:#2f3136;color:#a6d9ff;font-weight:700;border-radius:2px}
+.guide li div{display:flex;flex-direction:column;gap:2px;min-width:0;padding-top:2px}
+.guide dl{margin:0;display:flex;flex-direction:column;gap:8px}
+.guide dl div{display:flex;gap:12px;line-height:1.6}
+.guide dt{flex:0 0 110px}
+.guide dd{margin:0;flex:1 1 0;min-width:0}
+.danger:not([disabled]){color:#ff9c8a}.danger.ask:not([disabled]){background:#b03030;color:#fff}
+@media (prefers-reduced-motion:reduce){.bar div{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+// 앱 창(주소창 없는 창)으로 열렸을 때만 붙는 표시. 처음 한 번 창 크기를 맞추고, 새로고침 때는 쓰는 사람이 바꾼 크기를 그대로 둔다
+if (location.hash === '#app') {
+  history.replaceState(null, '', location.pathname);
+  try { window.resizeTo(Math.min(1280, screen.availWidth), Math.min(860, screen.availHeight)); } catch (e) {}
+}
+// ---------- 글 ----------
+// 한국어는 이 파일의 글이 원문이고, 다른 언어는 옷장 언어 표(reframework/data/wardrobe/lang/<언어>.json)의 strings 에서 같은 글을 찾는다.
+// 바뀌는 부분은 {} 로 적고, 표의 번역에서는 {1} {2} … (옷장 창과 같은 방식). 표에 빠진 글이 없는지는 build.py check 가 본다.
+let TABLE = {}, LANG = 'ko';
+function T(ko, ...args) {
+  const s = LANG === 'ko' ? ko : (TABLE[ko] ?? ko);
+  let i = 0;
+  return s.replace(/\{(\d*)\}/g, (_, d) => String(args[d ? d - 1 : i++] ?? ''));
+}
+const num = n => Number(n || 0).toLocaleString('en-US');
+const cnt = n => T('{}개', num(n));
+const PART = {1: () => T('팔'), 2: () => T('몸통'), 3: () => T('머리'), 4: () => T('다리'), 5: () => T('허리'), 6: () => T('기본 몸')};
+const KIND = {chain2: () => T('물리'), clsp: () => T('충돌'), mesh: () => T('모델'), mdf2: () => T('재질'), jcns: () => T('관절'), user: () => T('설정'), pfb: () => T('구성')};
+function size(b) {
+  b = Number(b) || 0;
+  if (b >= 1073741824) return (b / 1073741824).toFixed(1) + ' GB';
+  if (b >= 10485760) return Math.round(b / 1048576) + ' MB';
+  if (b >= 1048576) return (b / 1048576).toFixed(1) + ' MB';
+  if (b >= 1024) return (b / 1024).toFixed(1) + ' KB';
+  return b + ' B';
+}
+function when(unix, now) {
+  if (!unix) return '—';
+  if (now - unix < 90) return T('방금');
+  const d = new Date(unix * 1000), p = n => String(n).padStart(2, '0'), hm = p(d.getHours()) + ':' + p(d.getMinutes());
+  const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const gap = Math.round((day(new Date()) - day(d)) / 86400000);
+  if (gap === 0) return T('오늘 {}', hm);
+  if (gap === 1) return T('어제 {}', hm);
+  return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + hm;
+}
+
+// ---------- 화면 조각 ----------
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'on') e.addEventListener('click', v);
+    else if (k === 'class') e.className = v;
+    else if (k === 'width') e.style.width = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat(9)) if (k !== null && k !== undefined && k !== false) e.append(k);
+  return e;
+}
+const span = (c, ...k) => el('span', {class: c}, ...k);
+const lines = a => a.filter(Boolean).flatMap((x, i) => i ? [el('br'), x] : [x]);
+const st = (t, c) => span('st ' + c, t);
+const ver = (a, b) => (a && b && a !== b) ? [a + ' ', span('dim', '→'), ' ', el('b', {}, b)] : (b || a || span('dim', '—'));
+
+// ---------- 서버와 주고받기 ----------
+let S = null, tab = null, tabPicked = false, find = '', askWipe = false, lost = false, sending = false;
+let guide = null;   // 사용 안내: true 펼침 / false 접음 / null 알아서 (한 번도 동기화하지 않았을 때만 펼침)
+async function post(path, body) {
+  const r = await fetch(path, {method: 'POST', headers: {'X-Wardrobe': '1', 'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
+  return r.json();
+}
+let loading = false, again = false;
+async function load() {
+  if (loading) { again = true; return; }
+  loading = true;
+  try {
+    do {
+      again = false;
+      const s = await (await fetch('state')).json();
+      const want = pickLang(s);
+      if (want !== LANG || !S) { if (want !== 'ko') TABLE = await (await fetch('lang/' + want)).json(); LANG = want; }
+      const wasJob = S && S.job, hadDone = S && S.done;
+      if ((!!wasJob !== !!s.job) || (!!hadDone !== !!s.done)) tabPicked = false;
+      S = s;
+      draw();
+    } while (again);
+  } catch (e) { /* 이어진 연결이 끊긴 것은 live 가 알려 준다 */ }
+  loading = false;
+}
+function pickLang(s) {
+  const have = s.langs.map(x => x[0]);
+  if (s.lang && have.includes(s.lang)) return s.lang;
+  for (const l of navigator.languages || [navigator.language]) { const c = l.split('-')[0]; if (have.includes(c)) return c; }
+  return have.includes('en') ? 'en' : 'ko';
+}
+function live() {
+  const es = new EventSource('live');
+  let bad = 0;
+  es.onmessage = () => { bad = 0; if (lost) lost = false; load(); };
+  es.onerror = () => { if (++bad >= 3 && !lost) { lost = true; if (S) draw(); } };
+}
+async function run(action) {
+  if (sending) return;
+  sending = true; askWipe = false; tabPicked = false; guide = null;
+  try { await post('run', {action}); } catch (e) {}
+  sending = false;
+  load();
+}
+let lastCheck = Date.now();
+async function recheck() {
+  lastCheck = Date.now();
+  if (S && S.done) await post('clear');
+  await post('refresh');
+}
+// 모드 매니저에서 돌아왔을 때: 다시 확인해서 보여 준다
+addEventListener('focus', () => { if (S && !S.job && !lost && Date.now() - lastCheck > 4000) { lastCheck = Date.now(); post('refresh').catch(() => {}); } });
+
+// ---------- 맨 위: 지금 할 일 ----------
+const ACT = {sync: () => T('동기화'), clean: () => T('정리'), check: () => T('파일 검사'), remove: () => T('모두 지우기'), report: () => T('보고용 묶음 만들기')};
+function counts(ch) {
+  const n = {add: 0, upd: 0, gone: 0, re: 0};
+  for (const c of ch) n[c.tag] = (n[c.tag] || 0) + 1;
+  return [n.add && T('추가 {}', n.add), n.upd && T('업데이트 {}', n.upd), n.gone && T('없어짐 {}', n.gone), n.re && T('다시 변환 {}', n.re)].filter(Boolean).join(' · ');
+}
+function banner() {
+  const P = S.peek || {changes: [], mods: []}, R = S.result || {}, D = S.done, J = S.job;
+  const off = !!J || S.game_on || lost;
+  const again = el('button', {on: recheck, disabled: !!J || lost}, T('다시 확인'));
+  const sync = go => el('button', {class: 'big' + (go ? ' go' : ''), disabled: off, on: () => run('sync')}, T('동기화'));
+  const box = (title, sub, color, act, more, warn) => el('section', {class: 'ban' + (warn ? ' warn' : ''), 'aria-live': 'polite'},
+    el('div', {class: 'row'}, el('div', {class: 'say'}, el('h2', {class: color || null}, title), el('p', {}, sub)), el('div', {class: 'act'}, act)), more);
+  const n = P.changes.length, mods = P.mods.filter(m => m.kind === 'outfit').length;
+  if (lost) return box(T('관리 화면이 꺼졌습니다'), T('Wardrobe Manager 를 다시 실행해 주세요.'), 'red', []);
+  if (J) {
+    const pr = J.prog, pct = pr && pr[1] ? Math.min(100, Math.floor(pr[0] / pr[1] * 100)) : 0;
+    const bar = el('div', {class: 'prog'}, el('div', {class: 'bar', role: 'progressbar', 'aria-label': T('진행'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct}, el('div', {width: pct + '%'})), el('b', {}, pct + '%'));
+    const t = {sync: T('동기화 중입니다'), clean: T('정리 중입니다'), check: T('파일을 검사하는 중입니다'), remove: T('지우는 중입니다'), report: T('보고용 묶음을 만드는 중입니다')}[J.action];
+    return box(t, T('끝날 때까지 게임을 켜지 말아 주세요. 이 창을 닫아도 작업은 계속됩니다.'), '', el('button', {class: 'big', disabled: true}, T('진행 중…')), bar);
+  }
+  if (S.game_on) return box(T('게임이 켜져 있습니다'),
+    (n ? T('바뀐 모드 {}개가 있습니다.', n) + ' ' : '') + T('게임 안 옷장 창의 「관리」 탭에서 동기화하거나, 게임을 끄고 여기서 동기화해 주세요.'), 'blue', [again, sync(true)]);
+  if (S.peek_err) return box(T('모드를 확인하지 못했습니다'), S.peek_err, 'red', [again, sync(true)]);
+  if (D && D.code !== 0) return box(T('작업이 끝나지 못했습니다'),
+    D.code === 4 ? T('옷장의 다른 작업이 진행 중입니다. 끝난 뒤 다시 실행해 주세요.') : T('「{}」 도중에 문제가 생겼습니다. 다시 해도 같으면 보고용 묶음을 만들어 제보해 주세요.', ACT[D.action]()),
+    'red', [again, sync(true)], D.tail.length && D.code !== 4 ? el('div', {class: 'tail'}, D.tail.join('\n')) : null);
+  if (D && D.action === 'sync') {
+    if (P.newer_ver) return newer(box, again, sync);
+    const c = counts(R.changes || []);
+    return box(T('동기화가 끝났습니다'), (c ? c : T('바뀐 모드 없음')) + ' · ' + T('{}초 걸림', D.seconds) + '. ' + T('이제 게임을 켜면 됩니다.'), 'green', [again, sync(false)]);
+  }
+  if (D && D.action === 'clean') {
+    const L = R.last || {}, pg = L.purged || {};
+    return box(T('정리가 끝났습니다'), (L.moved ? T('쓰지 않는 파일 {}개를 치웠습니다.', num(L.moved)) : T('치울 것이 없습니다.')) + (pg.n ? ' ' + T('지난번에 치워 둔 {}개({})는 지웠습니다.', num(pg.n), size(pg.bytes)) : ''), 'green', [again, sync(n > 0)]);
+  }
+  if (D && D.action === 'check') return D.errors
+    ? box(T('파일 검사에서 문제 {}개를 찾았습니다', num(D.errors)), T('다시 동기화해 보고, 그래도 같으면 보고용 묶음을 만들어 제보해 주세요.'), 'yel', [again, sync(true)], null, true)
+    : box(T('파일 검사가 끝났습니다'), T('문제를 찾지 못했습니다.'), 'green', [again, sync(n > 0)]);
+  if (D && D.action === 'report') return box(T('보고용 묶음을 만들었습니다'), ((R.report || {}).file || '') + ' · ' + size((R.report || {}).bytes), 'green',
+    [again, el('button', {class: 'big', on: () => post('open_report')}, T('폴더 열기'))]);
+  if (D && D.action === 'remove') return box(T('모두 지웠습니다'), T('파일 {}개를 지웠습니다. 이제 모드 매니저에서 옷장을 제거하면 됩니다. 계속 쓰려면 동기화해 주세요.', num((R.last || {}).removed_files)), 'green', [again, sync(false)]);
+  if (P.newer_ver) return newer(box, again, sync);
+  if (P.reason === 'first') return n
+    ? box(T('아직 동기화한 적이 없습니다'), T('모드 {}개를 찾았습니다. 동기화하면 게임 안의 옷장 목록에 나옵니다.', n), '', [again, sync(true)])
+    : box(T('외형 모드를 찾지 못했습니다'), T('Vortex 나 Fluffy 모드 매니저에 외형 모드를 넣거나, Mods 폴더에 zip 파일을 넣은 뒤 다시 확인해 주세요.'), 'yel', [again, sync(true)]);
+  if (P.reason) {
+    const all = T('외형 모드 {}개를 모두 다시 변환합니다.', num(mods)) + (P.last_all ? ' ' + T('지난번 전체 변환은 {}초 걸렸습니다.', num(P.last_all)) : '');
+    if (P.reason === 'game') return box(T('게임이 업데이트되었습니다'), T('동기화하기 전까지 게임에서 외형을 씌우지 않습니다.') + (P.all ? ' ' + all : ''), 'yel', [again, sync(true)], null, true);
+    if (P.reason === 'paks') return box(T('게임 파일이 바뀌었습니다'), all, 'yel', [again, sync(true)], null, true);
+    return box(T('옷장이 업데이트되었습니다'), all, 'yel', [again, sync(true)], null, true);
+  }
+  if (n) return box(T('모드 {}개가 바뀌었습니다', n), counts(P.changes) + '. ' + T('동기화하면 게임 안의 옷장 목록에 반영됩니다.'), '', [again, sync(true)]);
+  return box(T('바뀐 모드가 없습니다'), T('지금 상태 그대로 게임을 켜면 됩니다.'), '', [again, sync(false)]);
+}
+function newer(box, again, sync) {
+  return box(T('게임의 파일 형식이 바뀌었습니다'), T('지금 있는 외형 파일을 게임이 읽지 못해 외형을 씌우지 않습니다. 옷장과 외형 모드를 새 버전으로 바꾼 뒤 동기화해 주세요.'), 'yel', [again, sync(true)], null, true);
+}
+
+// ---------- 표 ----------
+const TAG = {add: () => st(T('추가'), 'green'), upd: () => st(T('업데이트'), 'yel'), gone: () => st(T('없어짐'), 'dim'), re: () => st(T('다시 변환'), 'yel')};
+function used(c, after) {
+  const pre = (c.used_presets || []).slice(0, 3).map(x => '「' + x + '」').join(' ');
+  const m = (c.used_presets || []).length - 3;
+  const p = pre + (m > 0 ? ' ' + T('외 {}개', m) : '');
+  if (c.used_now && pre) return span('yel', after ? T('지금 고른 외형 {}개와 프리셋 {}에서 쓰던 외형입니다.', c.used_now, p) : T('지금 고른 외형 {}개와 프리셋 {}에서 쓰는 중', c.used_now, p));
+  if (c.used_now) return span('yel', after ? T('지금 고른 외형 {}개에서 쓰던 외형입니다.', c.used_now) : T('지금 고른 외형 {}개에서 쓰는 중', c.used_now));
+  if (pre) return span('yel', after ? T('프리셋 {}에서 쓰던 외형입니다.', p) : T('프리셋 {}에서 쓰는 중', p));
+  return null;
+}
+function rowsPeek(ch) {
+  return ch.map(c => {
+    let t;
+    if (c.tag === 'add') t = [c.kind === 'texture' ? T('텍스처 모드입니다. 이 텍스처를 쓰는 외형이 있으면 함께 다시 변환합니다.') : T('새로 들어온 모드입니다.')];
+    else if (c.tag === 'gone') t = [T('모드 매니저에서 꺼졌거나 지워졌습니다. 동기화하면 목록에서 빠집니다.'), used(c, false)];
+    else t = [c.version && c.prev_version && c.version !== c.prev_version ? T('새 파일로 다시 변환합니다.') : (c.version ? T('버전은 같지만 파일이 바뀌었습니다.') : T('파일이 바뀌었습니다.')),
+      c.users ? span('dim', T('이 모드의 텍스처를 쓰는 외형 모드 {}개도 함께 다시 변환합니다.', c.users)) : null];
+    const n = c.n === null || c.n === undefined ? span('dim nw', c.kind === 'texture' ? '—' : T('동기화 후')) : cnt(c.n);
+    return [TAG[c.tag](), c.label, ver(c.prev_version, c.version), n, lines(t)];
+  });
+}
+function rowsDone(ch) {
+  return ch.map(c => {
+    const L = c.lost || [], ln = c.lost_n || 0, d = c.n - (c.before || 0) + ln;
+    const names = L.map(x => (x.name || '?') + (PART[x.part] ? ' (' + PART[x.part]() + ')' : '')).join(', ') + (ln > L.length ? ' ' + T('외 {}개', ln - L.length) : '');
+    let t;
+    if (c.tag === 'add') t = [T('목록에 넣었습니다.')];
+    else if (c.tag === 'gone') t = [T('목록에서 뺐습니다. 다시 켜고 동기화하면 고른 외형도 돌아옵니다.'), used(c, true)];
+    else t = [d > 0 && c.before !== null ? T('외형 {}개가 늘었습니다.', d) : null, ln ? T('외형 {}개가 없어졌습니다: {}', ln, names) : null, ln ? used(c, true) : null];
+    if (!t.some(Boolean)) t = [c.tag === 're' ? T('모드 파일은 그대로이고, 옷장이 새로 변환했습니다.') : T('새 내용으로 바꿨습니다.')];
+    return [TAG[c.tag](), c.label, ver(c.prev_version, c.version), c.n ? cnt(c.n) : span('dim', cnt(0)), lines(t)];
+  });
+}
+function rowsRun(J) {
+  const P = S.peek || {}, cur = J.prog && J.prog[2], done = J.done || {};
+  let list = J.rows || [];
+  if (P.all) { const have = new Set(list.map(c => c.label)); list = list.concat((P.mods || []).filter(m => m.kind === 'outfit' && !have.has(m.label)).map(m => ({...m, tag: 're'}))); }
+  const extra = [...Object.keys(done), cur].filter(l => l && !list.some(c => c.label === l) && (done[l] || (P.mods || []).some(m => m.label === l)));
+  list = list.concat(extra.map(l => ({...((P.mods || []).find(m => m.label === l) || {label: l}), tag: 're'})));
+  const rank = c => done[c.label] ? 1 : c.label === cur ? 0 : 2;
+  return list.map((c, i) => [c, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([c]) => {
+    const d = done[c.label], v = ver(c.prev_version, c.version);
+    if (d) return d[0] === 'fail' ? [st(T('실패'), 'red'), c.label, v, span('dim', '—'), T('변환하지 못했습니다.')]
+      : [st(T('끝남'), 'green'), c.label, v, cnt(d[1]), d[0] === 'add' ? T('외형 {}개를 추가했습니다.', num(d[1])) : T('새로 변환했습니다.')];
+    if (c.label === cur) return [st(T('변환 중'), 'blue'), c.label, v, span('dim', '—'), T('파일을 변환하는 중입니다.')];
+    return [span('dim', T('기다림')), c.label, v, span('dim', '—'), ''];
+  });
+}
+const WHY = {zip: () => T('zip 파일이 손상되어 열 수 없습니다.'), zip_kind: () => T('열 수 없는 방식으로 압축된 zip 파일입니다.'), read: () => T('파일을 읽지 못했습니다.'),
+  disk: () => T('디스크 공간이 부족합니다.'), error: () => T('변환하다가 문제가 생겼습니다.')};
+const FIX = {zip: () => T('모드를 다시 받아 주세요.'), zip_kind: () => T('압축을 풀어 폴더째 Mods 폴더에 넣어 주세요.'), read: () => T('다른 프로그램이 쓰고 있지 않은지 확인하고 다시 동기화해 주세요.'),
+  disk: () => T('공간을 비우고 다시 동기화해 주세요.'), error: () => T('보고용 묶음을 만들어 제보해 주세요.')};
+// 외형이 하나도 나오지 않은 모드의 까닭 (wardrobe_sync.none_reason)
+const NONE = {nested: () => T('압축 파일 안에 압축 파일이 또 들어 있습니다.'), pak: () => T('pak 파일로 묶인 외형이라 읽지 못합니다.'),
+  old: () => T('외형 파일이 예전 게임용이라 게임이 읽지 못합니다.'), new: () => T('외형 파일이 더 새 게임용이라 게임이 읽지 못합니다.'),
+  nomesh: () => T('재질이나 텍스처만 들어 있어서 고를 수 있는 외형이 없습니다.'), none: () => T('헌터 방어구 외형을 찾지 못했습니다.')};
+const NONEFIX = {nested: () => T('안에 든 압축 파일을 꺼내서 따로 넣어 주세요.'), pak: () => T('제작자가 pak 이 아닌 버전도 올렸다면 그것을 넣어 주세요.'),
+  old: () => T('모드가 업데이트되면 해결됩니다.'), new: () => T('게임을 업데이트해 주세요.'),
+  nomesh: () => T('함께 쓰는 외형 모드가 따로 있는지 모드 페이지에서 확인해 주세요.'), none: () => T('외형 모드가 맞다면 보고용 묶음을 만들어 제보해 주세요.')};
+function problems() {
+  const out = [], R = S.result || {}, P = S.peek || {};
+  const gone = new Set((P.changes || []).filter(c => c.tag === 'gone').map(c => c.label));
+  for (const p of (P.reason === 'first' ? [] : R.problems) || []) {
+    if (gone.has(p.label)) continue;
+    let s, t;
+    if (p.k === 'fail') {
+      s = st(T('변환 실패'), 'red');
+      t = [(WHY[p.why] || WHY.error)() + (p.kept ? ' ' + T('전에 변환한 외형을 그대로 씁니다.') : ''), span('dim', (FIX[p.why] || FIX.error)()), p.why === 'error' && p.err ? span('dim', p.err) : null];
+    } else if (p.k === 'unread') {
+      const what = [(p.parts || []).map(x => PART[x] ? PART[x]() : '').filter(Boolean).join('·'), (p.exts || []).map(x => KIND[x] ? KIND[x]() : x).join('·')].filter(Boolean).join(' ');
+      s = st(T('읽지 못함'), 'yel');
+      t = [(p.age === 'old' ? T('{} 파일이 예전 게임용이라 게임이 읽지 못합니다.', what) : p.age === 'new' ? T('{} 파일이 더 새 게임용이라 게임이 읽지 못합니다.', what) : T('{} 파일이 없습니다.', what)) + ' ' + T('이 파일을 쓰는 조합만 고를 수 없습니다.'),
+        span('dim', T('모드가 업데이트되면 해결됩니다.'))];
+    } else {
+      s = st(p.k === 'skin' ? T('피부 없음') : T('텍스처 없음'), 'yel');
+      t = [(p.k === 'skin' ? T('이 외형에 맞는 몸 피부를 가진 모드가 없습니다.') : T('필요한 텍스처 {}개를 가진 모드가 없습니다.', num(p.count))) + ' ' + T('일부가 이상하게 보일 수 있습니다.'),
+        span('dim', T('이 모드의 페이지에서 함께 설치하라는 모드를 확인해 주세요.'))];
+    }
+    out.push([s, p.label, p.version || span('dim', '—'), p.n ? cnt(p.n) : span('dim', '—'), lines(t)]);
+  }
+  for (const u of P.unread || []) out.push([st(T('읽지 못함'), 'yel'), u.label, u.version || span('dim', '—'), span('dim', '—'),
+    lines([(NONE[u.why] || NONE.none)(), span('dim', (NONEFIX[u.why] || NONEFIX.none)())])]);
+  for (const f of P.skipped || []) out.push([st(T('읽지 못함'), 'yel'), f, span('dim', '—'), span('dim', '—'), lines([T('zip 이 아니라서 읽지 못합니다.'), span('dim', T('압축을 풀어 폴더째 넣거나 zip 으로 다시 묶어 주세요.'))])]);
+  return out;
+}
+const ORIGIN = {vortex: () => 'Vortex', local: () => T('Fluffy 모드 매니저'), folder: () => T('옷장 Mods 폴더')};
+function rowsAll() {
+  const P = S.peek || {mods: [], changes: []}, ch = new Map(P.changes.map(c => [c.label, c]));
+  const bad = new Set((S.result.problems || []).map(p => p.label));
+  const q = find.trim().toLowerCase();
+  const list = P.mods.concat(P.changes.filter(c => c.tag === 'add'));
+  return list.filter(m => m.kind !== 'texture' && (!q || m.label.toLowerCase().includes(q))).sort((a, b) => a.label.toLowerCase() < b.label.toLowerCase() ? -1 : 1).map(m => {
+    const c = ch.get(m.label);
+    const s = c ? TAG[c.tag]() : P.all ? TAG.re() : bad.has(m.label) ? st(T('문제 있음'), 'yel') : span('dim', T('그대로'));
+    return [s, m.label, (c || m).version || span('dim', '—'), m.n === null || m.n === undefined ? span('dim nw', T('동기화 후')) : cnt(m.n), span('dim', (ORIGIN[m.origin] || (() => m.origin || '—'))())];
+  });
+}
+function table(cols, rows, none) {
+  if (!rows.length) return el('p', {class: 'foot'}, none);
+  return el('div', {class: 'scroll'}, el('table', {class: 'mods'},
+    el('thead', {}, el('tr', {}, cols.map(([t, w]) => el('th', {scope: 'col', width: w}, t)))),
+    el('tbody', {}, rows.map(r => el('tr', {}, r.map((c, i) => i === 1 ? el('th', {scope: 'row'}, c) : el('td', {}, c)))))));
+}
+function mainBox() {
+  const P = S.peek || {changes: [], mods: []}, R = S.result || {}, J = S.job && S.job.action === 'sync' ? S.job : null;
+  const showDone = !J && S.done && S.done.action === 'sync' && S.done.code === 0;
+  const bad = problems();
+  const chg = J ? rowsRun(J) : showDone ? rowsDone(R.changes || []) : rowsPeek(P.changes);
+  const all = P.mods.filter(m => m.kind === 'outfit').length + P.changes.filter(c => c.tag === 'add' && c.kind !== 'texture').length;
+  if (!tabPicked) tab = J || showDone && chg.length || P.changes.length ? 'chg' : P.reason ? 'all' : bad.length ? 'bad' : 'all';
+  const tb = (k, t, n) => el('button', {'aria-pressed': tab === k ? 'true' : 'false', 'data-k': 'tab-' + k, on: () => { tab = k; tabPicked = true; draw(); }}, t + ' ', el('b', {}, num(n)));
+  const input = el('input', {type: 'text', 'aria-label': T('모드 이름으로 찾기'), placeholder: T('모드 이름으로 찾기'), 'data-k': 'find'});
+  input.value = find;
+  input.addEventListener('input', () => { find = input.value; draw(); });
+  const COL = [[T('상태'), '11%'], [T('모드'), '28%'], [T('버전'), '13%'], [T('외형'), '11%'], [T('내용'), '37%']];
+  const COLA = [[T('상태'), '14%'], [T('모드'), '36%'], [T('버전'), '12%'], [T('외형'), '12%'], [T('받은 곳'), '26%']];
+  let body, foot = null;
+  if (tab === 'chg') {
+    body = table(COL, chg, T('바뀐 모드가 없습니다.'));
+    if (!J && !showDone && !P.reason && !P.all && P.changes.length) {
+      const rest = P.mods.filter(m => m.kind === 'outfit' && !P.changes.some(c => c.label === m.label)).length;
+      foot = T('바뀐 모드만 다시 변환합니다. 나머지 {}개는 그대로 둡니다.', num(rest));
+    }
+  } else if (tab === 'bad') {
+    body = table(COL, bad, T('문제 있는 모드가 없습니다.'));
+    if (bad.length) foot = T('다른 모드의 외형은 문제없이 쓸 수 있습니다.');
+  } else body = table(COLA, rowsAll(), find ? T('찾는 모드가 없습니다.') : T('외형 모드가 없습니다.'));
+  return el('main', {}, el('div', {class: 'tabs'}, tb('chg', T('바뀐 모드'), chg.length), tb('bad', T('문제 있는 모드'), new Set(bad.map(r => r[1])).size), tb('all', T('전체 모드'), all),
+    tab === 'all' ? [span('gap'), input] : null), body, foot ? el('p', {class: 'foot'}, foot) : null);
+}
+
+// ---------- 사용 안내 ----------
+// **굵게** 와 `경로` 만 알아듣는다
+const rich = t => t.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean).map(x => x.startsWith('**') ? el('b', {}, x.slice(2, -2)) : x.startsWith('`') ? span('path', x.slice(1, -1)) : x);
+const guideOn = () => guide !== null ? guide : !S.job && !!S.peek && S.peek.reason === 'first';
+function setGuide(v) { guide = v; draw(); scrollTo(0, 0); }
+function guideBox() {
+  const p = t => el('p', {}, rich(t)), small = t => el('p', {class: 'small'}, rich(t));
+  const sec = (t, ...x) => el('section', {}, el('h3', {}, t), x);
+  const step = (n, t, d) => el('li', {}, el('span', {class: 'no', 'aria-hidden': 'true'}, String(n)), el('div', {}, el('span', {}, rich(t)), d ? span('small', rich(d)) : null));
+  const row = (a, b) => el('div', {}, el('dt', {}, a), el('dd', {}, b));
+  return el('main', {class: 'guide'},
+    el('div', {class: 'gh'}, el('h2', {}, T('사용 안내')), el('button', {'data-k': 'guide-off', on: () => setGuide(false)}, T('모드 목록 보기'))),
+    sec(T('언제 쓰나요'),
+      p(T('외형 모드를 넣거나 빼거나 업데이트했을 때, 게임이 업데이트되었을 때 씁니다.')),
+      p(T('게임 안 옷장 창의 「관리」 탭에서 하는 동기화와 결과가 같습니다. 편한 쪽 하나만 하면 됩니다.'))),
+    sec(T('쓰는 순서'), el('ol', {},
+      step(1, T('게임을 끕니다.')),
+      step(2, T('모드 매니저에서 외형 모드를 넣거나 뺍니다.'), T("모드 매니저를 쓰지 않으면 오른쪽의 'Mods 폴더 열기'로 연 폴더에 zip 을 풀지 않고 그대로 넣습니다. rar 나 7z 는 압축을 풀어 폴더째 넣습니다.")),
+      step(3, T('이 창으로 돌아오면 바뀐 모드가 목록에 나옵니다.'), T("나오지 않으면 '다시 확인'을 누릅니다.")),
+      step(4, T("**'동기화'**를 누릅니다.")),
+      step(5, T('게임을 켜고, 옷장 창의 「외형」 탭에서 외형을 고릅니다.'), T("옷장 창 여는 법: REFramework 메뉴(기본 Insert 키) → 'Script Generated UI' → '옷장' → '옷장 창 열기'")))),
+    sec(T('상태 보는 법'), el('dl', {},
+      row(TAG.add(), T('새로 들어온 모드입니다.')),
+      row(TAG.upd(), T('모드의 파일이 바뀌었습니다.')),
+      row(TAG.gone(), T('모드 매니저에서 꺼졌거나 지워진 모드입니다. 동기화하면 목록에서 빠집니다.')),
+      row(TAG.re(), T('모드는 그대로지만 게임이나 옷장이 업데이트되어 새로 변환합니다.')),
+      row(st(T('문제 있음'), 'yel'), T("모드 목록에서 '문제 있는 모드'를 누르면 이유와 해결 방법이 나옵니다.")))),
+    sec(T('이 창 다시 열기'),
+      p(T('바탕 화면의 **Wardrobe Manager** 바로 가기로 엽니다. 바로 가기가 없으면 게임 안 옷장 창의 「관리」 탭에서 만들 수 있습니다.')),
+      p(T('아래 파일을 실행해도 됩니다. 이 앱의 위치입니다.')), p('`' + S.game_dir + '\\reframework\\wardrobe_tool\\Wardrobe Manager.bat`'),
+      small(T('브라우저의 탭으로 열렸다면, 주소가 열 때마다 바뀌므로 즐겨찾기로는 다시 열 수 없습니다.'))),
+    sec(T('알아 두기'),
+      p(T("동기화해도 목록에 나오지 않는 모드는 모드 목록의 '문제 있는 모드'에서 이유와 해결 방법을 볼 수 있습니다.")),
+      p(T('내 PC 안에서만 동작하고, 인터넷에 연결하지 않습니다. 창은 PC에 있는 브라우저(Edge, Chrome 등)가 띄웁니다.')),
+      p(T('창을 닫으면 프로그램도 꺼집니다. 작업 중에 닫으면 작업을 마친 뒤 꺼집니다.'))));
+}
+
+// ---------- 오른쪽 ----------
+function sideBox() {
+  const P = S.peek || {mods: []}, R = S.result || {}, off = !!S.job || S.game_on || lost;
+  const kv = (a, b, c) => el('div', {class: 'kv'}, span('', a), span(c ? 'st ' + c : '', b));
+  const cap = t => el('p', {class: 'cap'}, t);
+  const un = R.unused || {}, none = P.reason === 'first', sync = R.action === 'sync' && !none ? R.unix : null;
+  const wipe = el('button', {class: 'danger' + (askWipe ? ' ask' : ''), 'data-k': 'wipe', disabled: off, on: () => { if (askWipe) run('remove'); else { askWipe = true; draw(); setTimeout(() => { if (askWipe) { askWipe = false; draw(); } }, 8000); } }}, askWipe ? T('한 번 더 누르면 지웁니다') : T('옷장이 만든 파일 모두 지우기'));
+  const game = P.newer_ver ? [T('파일 형식 바뀜'), 'yel'] : P.reason === 'game' ? [T('업데이트됨'), 'yel'] : P.reason === 'first' ? ['—'] : [T('마지막 동기화 뒤 그대로')];
+  return el('aside', {},
+    el('h3', {}, T('현재 상태')),
+    kv(T('게임'), ...game), kv(T('마지막 동기화'), when(sync, S.now)), kv(T('외형 모드'), cnt(P.mods.filter(m => m.kind === 'outfit').length)),
+    kv(T('고를 수 있는 외형'), cnt(P.mods.reduce((a, m) => a + (m.n || 0), 0))), kv(T('피부'), none || R.skins === undefined || R.skins === null ? '—' : cnt(R.skins)),
+    el('h3', {}, T('정리')),
+    kv(T('쓰지 않는 파일'), none || un.n === undefined ? '—' : un.n ? cnt(un.n) + (un.bytes ? ' · ' + size(un.bytes) : '') : T('없음')),
+    el('button', {disabled: off || P.reason === 'first', on: () => run('clean')}, T('정리')), cap(T('지운 모드의 사본처럼 더는 쓰지 않는 파일을 치웁니다.')),
+    el('h3', {}, T('도구')),
+    el('button', {disabled: lost, on: () => post('open_mods')}, T('Mods 폴더 열기')), cap(T('모드 매니저 없이 외형 모드를 넣는 폴더입니다.')),
+    el('button', {disabled: off || P.reason === 'first', on: () => run('check')}, T('파일 검사')), cap(T('옷장이 만든 파일이 모두 제대로 있는지 확인합니다.')),
+    el('button', {disabled: off, on: () => run('report')}, T('보고용 묶음 만들기')), cap(T('문제를 제보할 때 함께 보내는 zip 파일입니다.')),
+    el('div', {class: 'last'}, wipe, cap(T('옷장을 제거하기 전에 씁니다. 원본 모드와 설정은 남습니다.'))));
+}
+// 누르고 있는 동안에는 다시 그리지 않는다 (작업 중에 화면이 자주 바뀌어도 누른 것이 사라지지 않게)
+let down = false, late = false;
+addEventListener('pointerdown', () => { down = true; });
+for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, () => { down = false; if (late) { late = false; setTimeout(draw, 0); } });
+function draw() {
+  if (down) { late = true; return; }
+  const act = document.activeElement, key = act && act.getAttribute && act.getAttribute('data-k'), pos = key === 'find' ? act.selectionStart : null;
+  document.documentElement.lang = LANG;
+  document.title = T('옷장 관리');
+  const pick = el('select', {'aria-label': T('언어'), 'data-k': 'lang'}, S.langs.map(([c, n]) => el('option', {value: c, selected: c === LANG}, n)));
+  pick.addEventListener('change', () => post('lang', {lang: pick.value}).then(load));
+  const on = guideOn();
+  const app = document.getElementById('app'), sc = document.querySelector('.scroll'), sx = sc ? sc.scrollLeft : 0;
+  app.replaceChildren(
+    el('header', {class: 'top'}, el('h1', {}, T('옷장 관리')), span('dir', S.game_dir),
+      el('button', {'aria-pressed': on ? 'true' : 'false', 'data-k': 'guide', on: () => setGuide(!guideOn())}, T('사용 안내')), el('label', {}, T('언어'), pick)),
+    el('div', {class: 'wrap'}, banner(), el('div', {class: 'cols'}, on ? guideBox() : mainBox(), sideBox())));
+  const s2 = document.querySelector('.scroll'); if (s2) s2.scrollLeft = sx;
+  if (key) { const e = app.querySelector('[data-k="' + key + '"]'); if (e) { e.focus(); if (pos !== null) e.setSelectionRange(pos, pos); } }
+}
+load(); live();
+</script>
+</body>
+</html>
